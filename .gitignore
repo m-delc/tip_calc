@@ -1,9 +1,9 @@
-tip_calc-release.jks
 .gradle/
 .idea/
 local.properties
 /build/
 /app/build/
-*.jks
 *.iml
 .DS_Store
+*.jks
+*.keystore
