@@ -23,19 +23,35 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="6 points each"
+            android:text="6 points full"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
     </LinearLayout>
 
     <EditText
-        android:id="@+id/barbackInput"
-        android:layout_width="76dp"
+        android:id="@+id/barbackFullInput"
+        android:layout_width="62dp"
         android:layout_height="48dp"
+        android:layout_marginEnd="8dp"
         android:background="@drawable/input_bg"
         android:gravity="center"
         android:hint="0"
         android:imeOptions="actionNext"
+        android:inputType="number"
+        android:maxLength="2"
+        android:maxLines="1"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_secondary"
+        android:textSize="18sp" />
+
+    <EditText
+        android:id="@+id/barbackHalfInput"
+        android:layout_width="62dp"
+        android:layout_height="48dp"
+        android:background="@drawable/input_bg"
+        android:gravity="center"
+        android:hint="0"
+        android:imeOptions="actionDone"
         android:inputType="number"
         android:maxLength="2"
         android:maxLines="1"

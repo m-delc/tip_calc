@@ -1,7 +1,19 @@
 [
     {
+        "merged": "com.tippool.calculator.app-release-4:/layout_role_server.xml.flat",
+        "source": "com.tippool.calculator.app-main-5:/layout/role_server.xml"
+    },
+    {
         "merged": "com.tippool.calculator.app-release-4:/layout_role_server_bartender.xml.flat",
         "source": "com.tippool.calculator.app-main-5:/layout/role_server_bartender.xml"
+    },
+    {
+        "merged": "com.tippool.calculator.app-release-4:/drawable_input_bg.xml.flat",
+        "source": "com.tippool.calculator.app-main-5:/drawable/input_bg.xml"
+    },
+    {
+        "merged": "com.tippool.calculator.app-release-4:/layout_role_busser.xml.flat",
+        "source": "com.tippool.calculator.app-main-5:/layout/role_busser.xml"
     },
     {
         "merged": "com.tippool.calculator.app-release-4:/drawable_button_bg.xml.flat",
@@ -10,26 +22,6 @@
     {
         "merged": "com.tippool.calculator.app-release-4:/drawable_summary_bg.xml.flat",
         "source": "com.tippool.calculator.app-main-5:/drawable/summary_bg.xml"
-    },
-    {
-        "merged": "com.tippool.calculator.app-release-4:/drawable_card_bg.xml.flat",
-        "source": "com.tippool.calculator.app-main-5:/drawable/card_bg.xml"
-    },
-    {
-        "merged": "com.tippool.calculator.app-release-4:/layout_role_server.xml.flat",
-        "source": "com.tippool.calculator.app-main-5:/layout/role_server.xml"
-    },
-    {
-        "merged": "com.tippool.calculator.app-release-4:/drawable_input_bg.xml.flat",
-        "source": "com.tippool.calculator.app-main-5:/drawable/input_bg.xml"
-    },
-    {
-        "merged": "com.tippool.calculator.app-release-4:/layout_role_half_cut.xml.flat",
-        "source": "com.tippool.calculator.app-main-5:/layout/role_half_cut.xml"
-    },
-    {
-        "merged": "com.tippool.calculator.app-release-4:/layout_role_busser.xml.flat",
-        "source": "com.tippool.calculator.app-main-5:/layout/role_busser.xml"
     },
     {
         "merged": "com.tippool.calculator.app-release-4:/layout_role_runner.xml.flat",
@@ -46,5 +38,9 @@
     {
         "merged": "com.tippool.calculator.app-release-4:/layout_role_barback.xml.flat",
         "source": "com.tippool.calculator.app-main-5:/layout/role_barback.xml"
+    },
+    {
+        "merged": "com.tippool.calculator.app-release-4:/drawable_card_bg.xml.flat",
+        "source": "com.tippool.calculator.app-main-5:/drawable/card_bg.xml"
     }
 ]

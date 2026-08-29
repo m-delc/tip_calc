@@ -2,6 +2,7 @@ package com.tippool.calculator;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.pm.PackageInfo;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -23,11 +24,14 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
     private EditText cashInput;
-    private EditText serverBartenderInput;
-    private EditText barbackInput;
-    private EditText runnerInput;
-    private EditText busserInput;
-    private EditText halfCutInput;
+    private EditText serverBartenderFullInput;
+    private EditText serverBartenderHalfInput;
+    private EditText barbackFullInput;
+    private EditText barbackHalfInput;
+    private EditText runnerFullInput;
+    private EditText runnerHalfInput;
+    private EditText busserFullInput;
+    private EditText busserHalfInput;
     private TextView errorText;
     private TextView pointValueText;
     private TextView totalPointsText;
@@ -40,18 +44,23 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
 
         cashInput = findViewById(R.id.cashInput);
-        serverBartenderInput = findViewById(R.id.serverBartenderInput);
-        barbackInput = findViewById(R.id.barbackInput);
-        runnerInput = findViewById(R.id.runnerInput);
-        busserInput = findViewById(R.id.busserInput);
-        halfCutInput = findViewById(R.id.halfCutInput);
+        serverBartenderFullInput = findViewById(R.id.serverBartenderFullInput);
+        serverBartenderHalfInput = findViewById(R.id.serverBartenderHalfInput);
+        barbackFullInput = findViewById(R.id.barbackFullInput);
+        barbackHalfInput = findViewById(R.id.barbackHalfInput);
+        runnerFullInput = findViewById(R.id.runnerFullInput);
+        runnerHalfInput = findViewById(R.id.runnerHalfInput);
+        busserFullInput = findViewById(R.id.busserFullInput);
+        busserHalfInput = findViewById(R.id.busserHalfInput);
         errorText = findViewById(R.id.errorText);
         pointValueText = findViewById(R.id.pointValueText);
         totalPointsText = findViewById(R.id.totalPointsText);
         resultsPanel = findViewById(R.id.resultsPanel);
         payoutRows = findViewById(R.id.payoutRows);
+        TextView versionText = findViewById(R.id.versionText);
         Button calculateButton = findViewById(R.id.calculateButton);
 
+        versionText.setText("v" + getVersionName());
         setupFieldNavigation();
         calculateButton.setOnClickListener(v -> calculate());
     }
@@ -60,31 +69,39 @@ public class MainActivity extends Activity {
         cashInput.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         cashInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_NEXT) {
-                serverBartenderInput.requestFocus();
+                serverBartenderFullInput.requestFocus();
                 return true;
             }
             return false;
         });
 
-        autoAdvanceAfterDigit(serverBartenderInput, barbackInput);
-        autoAdvanceAfterDigit(barbackInput, runnerInput);
-        autoAdvanceAfterDigit(runnerInput, busserInput);
-        autoAdvanceAfterDigit(busserInput, halfCutInput);
+        // Normal entry path deliberately skips all Half fields.
+        autoAdvanceAfterDigit(serverBartenderFullInput, barbackFullInput, false);
+        autoAdvanceAfterDigit(barbackFullInput, runnerFullInput, false);
+        autoAdvanceAfterDigit(runnerFullInput, busserFullInput, false);
+        autoAdvanceAfterDigit(busserFullInput, null, true);
 
-        halfCutInput.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        halfCutInput.setOnEditorActionListener((v, actionId, event) -> {
+        setupHalfField(serverBartenderHalfInput);
+        setupHalfField(barbackHalfInput);
+        setupHalfField(runnerHalfInput);
+        setupHalfField(busserHalfInput);
+    }
+
+    private void setupHalfField(EditText field) {
+        field.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        field.setOnEditorActionListener((v, actionId, event) -> {
             boolean done = actionId == EditorInfo.IME_ACTION_DONE
                     || (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER);
             if (done) {
-                hideKeyboard(halfCutInput);
-                halfCutInput.clearFocus();
+                hideKeyboard(field);
+                field.clearFocus();
                 return true;
             }
             return false;
         });
     }
 
-    private void autoAdvanceAfterDigit(EditText current, EditText next) {
+    private void autoAdvanceAfterDigit(EditText current, EditText next, boolean hideAfterEntry) {
         current.addTextChangedListener(new TextWatcher() {
             private boolean hadText;
 
@@ -96,7 +113,14 @@ public class MainActivity extends Activity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 if (!hadText && s.length() == 1 && Character.isDigit(s.charAt(0))) {
-                    next.requestFocus();
+                    if (hideAfterEntry) {
+                        current.post(() -> {
+                            hideKeyboard(current);
+                            current.clearFocus();
+                        });
+                    } else if (next != null) {
+                        next.requestFocus();
+                    }
                 }
             }
 
@@ -122,16 +146,19 @@ public class MainActivity extends Activity {
 
         try {
             BigDecimal cash = new BigDecimal(rawCash);
-            BigDecimal halfCutPoints = decimal(halfCutInput);
             List<TipCalculator.Role> roles = new ArrayList<>();
-            roles.add(new TipCalculator.Role("Server/Bartender", 10, count(serverBartenderInput)));
-            roles.add(new TipCalculator.Role("Barback", 6, count(barbackInput)));
-            roles.add(new TipCalculator.Role("Runner", 5, count(runnerInput)));
-            roles.add(new TipCalculator.Role("Busser", 4, count(busserInput)));
+            roles.add(new TipCalculator.Role("Server/Bartender", 10,
+                    count(serverBartenderFullInput), count(serverBartenderHalfInput)));
+            roles.add(new TipCalculator.Role("Barback", 6,
+                    count(barbackFullInput), count(barbackHalfInput)));
+            roles.add(new TipCalculator.Role("Runner", 5,
+                    count(runnerFullInput), count(runnerHalfInput)));
+            roles.add(new TipCalculator.Role("Busser", 4,
+                    count(busserFullInput), count(busserHalfInput)));
 
-            TipCalculator.Result result = TipCalculator.calculate(cash, roles, halfCutPoints);
+            TipCalculator.Result result = TipCalculator.calculate(cash, roles);
             render(result);
-            hideKeyboard(calculateButtonView());
+            hideKeyboard(findViewById(R.id.calculateButton));
         } catch (NumberFormatException e) {
             showError("Enter valid numbers.");
         } catch (IllegalArgumentException e) {
@@ -139,18 +166,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    private View calculateButtonView() {
-        return findViewById(R.id.calculateButton);
-    }
-
     private int count(EditText input) {
         String text = input.getText().toString().trim();
         return text.isEmpty() ? 0 : Integer.parseInt(text);
-    }
-
-    private BigDecimal decimal(EditText input) {
-        String text = input.getText().toString().trim();
-        return text.isEmpty() ? BigDecimal.ZERO : new BigDecimal(text);
     }
 
     private void render(TipCalculator.Result result) {
@@ -159,14 +177,8 @@ public class MainActivity extends Activity {
         totalPointsText.setText(formatPoints(result.totalPoints) + " total points");
         payoutRows.removeAllViews();
 
-        int rowCount = result.payouts.size() + (result.halfCutPoints.compareTo(BigDecimal.ZERO) > 0 ? 1 : 0);
-        int rowIndex = 0;
-        for (TipCalculator.Payout payout : result.payouts) {
-            rowIndex++;
-            payoutRows.addView(makePayoutRow(payout, currency, rowIndex < rowCount));
-        }
-        if (result.halfCutPoints.compareTo(BigDecimal.ZERO) > 0) {
-            payoutRows.addView(makeHalfCutRow(result, currency));
+        for (int i = 0; i < result.payouts.size(); i++) {
+            payoutRows.addView(makePayoutRow(result.payouts.get(i), currency, i < result.payouts.size() - 1));
         }
         resultsPanel.setVisibility(View.VISIBLE);
     }
@@ -182,65 +194,70 @@ public class MainActivity extends Activity {
         left.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView name = new TextView(this);
-        name.setText(payout.role.name + " × " + payout.role.count);
+        name.setText(payout.role.name);
         name.setTextSize(16);
         name.setTextColor(getColor(R.color.text_primary));
         name.setTypeface(name.getTypeface(), android.graphics.Typeface.BOLD);
         left.addView(name);
+
+        TextView counts = new TextView(this);
+        StringBuilder countText = new StringBuilder();
+        if (payout.role.fullCount > 0) {
+            countText.append(payout.role.fullCount).append(" full");
+        }
+        if (payout.role.halfCount > 0) {
+            if (countText.length() > 0) countText.append(" · ");
+            countText.append(payout.role.halfCount).append(" half");
+        }
+        counts.setText(countText.toString());
+        counts.setTextSize(13);
+        counts.setTextColor(getColor(R.color.text_secondary));
+        left.addView(counts);
 
         TextView total = new TextView(this);
         total.setText("Total " + currency.format(payout.roleTotal));
-        total.setTextSize(13);
+        total.setTextSize(12);
         total.setTextColor(getColor(R.color.text_secondary));
         left.addView(total);
 
-        TextView each = new TextView(this);
-        each.setText(currency.format(payout.perPerson) + " each");
-        each.setTextSize(21);
-        each.setTextColor(getColor(R.color.text_primary));
-        each.setTypeface(each.getTypeface(), android.graphics.Typeface.BOLD);
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.setGravity(Gravity.END);
+
+        if (payout.role.fullCount > 0) {
+            TextView full = new TextView(this);
+            full.setText(currency.format(payout.fullPerPerson) + " full");
+            full.setTextSize(20);
+            full.setTextColor(getColor(R.color.text_primary));
+            full.setTypeface(full.getTypeface(), android.graphics.Typeface.BOLD);
+            right.addView(full);
+        }
+
+        if (payout.role.halfCount > 0) {
+            TextView half = new TextView(this);
+            half.setText(currency.format(payout.halfPerPerson) + " half");
+            half.setTextSize(payout.role.fullCount > 0 ? 16 : 20);
+            half.setTextColor(getColor(R.color.text_primary));
+            half.setTypeface(half.getTypeface(), android.graphics.Typeface.BOLD);
+            right.addView(half);
+        }
 
         row.addView(left);
-        row.addView(each);
-        return row;
-    }
-
-    private View makeHalfCutRow(TipCalculator.Result result, NumberFormat currency) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(8), 0, dp(8));
-
-        LinearLayout left = new LinearLayout(this);
-        left.setOrientation(LinearLayout.VERTICAL);
-        left.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView name = new TextView(this);
-        name.setText("Half cut");
-        name.setTextSize(16);
-        name.setTextColor(getColor(R.color.text_primary));
-        name.setTypeface(name.getTypeface(), android.graphics.Typeface.BOLD);
-        left.addView(name);
-
-        TextView points = new TextView(this);
-        points.setText(formatPoints(result.halfCutPoints) + " points");
-        points.setTextSize(13);
-        points.setTextColor(getColor(R.color.text_secondary));
-        left.addView(points);
-
-        TextView payout = new TextView(this);
-        payout.setText(currency.format(result.halfCutPayout));
-        payout.setTextSize(21);
-        payout.setTextColor(getColor(R.color.text_primary));
-        payout.setTypeface(payout.getTypeface(), android.graphics.Typeface.BOLD);
-
-        row.addView(left);
-        row.addView(payout);
+        row.addView(right);
         return row;
     }
 
     private String formatPoints(BigDecimal points) {
         return points.stripTrailingZeros().toPlainString();
+    }
+
+    private String getVersionName() {
+        try {
+            PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return packageInfo.versionName == null ? "" : packageInfo.versionName;
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private int dp(int value) {

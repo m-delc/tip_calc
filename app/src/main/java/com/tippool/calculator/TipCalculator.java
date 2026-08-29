@@ -10,23 +10,27 @@ public final class TipCalculator {
     public static final class Role {
         public final String name;
         public final int points;
-        public final int count;
+        public final int fullCount;
+        public final int halfCount;
 
-        public Role(String name, int points, int count) {
+        public Role(String name, int points, int fullCount, int halfCount) {
             this.name = name;
             this.points = points;
-            this.count = count;
+            this.fullCount = fullCount;
+            this.halfCount = halfCount;
         }
     }
 
     public static final class Payout {
         public final Role role;
-        public final BigDecimal perPerson;
+        public final BigDecimal fullPerPerson;
+        public final BigDecimal halfPerPerson;
         public final BigDecimal roleTotal;
 
-        Payout(Role role, BigDecimal perPerson, BigDecimal roleTotal) {
+        Payout(Role role, BigDecimal fullPerPerson, BigDecimal halfPerPerson, BigDecimal roleTotal) {
             this.role = role;
-            this.perPerson = perPerson;
+            this.fullPerPerson = fullPerPerson;
+            this.halfPerPerson = halfPerPerson;
             this.roleTotal = roleTotal;
         }
     }
@@ -35,61 +39,57 @@ public final class TipCalculator {
         public final BigDecimal totalPoints;
         public final BigDecimal pointValue;
         public final List<Payout> payouts;
-        public final BigDecimal halfCutPoints;
-        public final BigDecimal halfCutPayout;
 
-        Result(
-                BigDecimal totalPoints,
-                BigDecimal pointValue,
-                List<Payout> payouts,
-                BigDecimal halfCutPoints,
-                BigDecimal halfCutPayout
-        ) {
+        Result(BigDecimal totalPoints, BigDecimal pointValue, List<Payout> payouts) {
             this.totalPoints = totalPoints;
             this.pointValue = pointValue;
             this.payouts = Collections.unmodifiableList(payouts);
-            this.halfCutPoints = halfCutPoints;
-            this.halfCutPayout = halfCutPayout;
         }
     }
 
     private TipCalculator() {}
 
-    public static Result calculate(BigDecimal cash, List<Role> roles, BigDecimal halfCutPoints) {
+    public static Result calculate(BigDecimal cash, List<Role> roles) {
         if (cash == null || cash.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Cash must be zero or greater.");
         }
-        if (halfCutPoints == null) {
-            halfCutPoints = BigDecimal.ZERO;
-        }
-        if (halfCutPoints.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Half cut points cannot be negative.");
-        }
 
-        BigDecimal totalPoints = halfCutPoints;
+        BigDecimal totalPoints = BigDecimal.ZERO;
         for (Role role : roles) {
-            if (role.count < 0) {
+            if (role.fullCount < 0 || role.halfCount < 0) {
                 throw new IllegalArgumentException("Staff counts cannot be negative.");
             }
-            totalPoints = totalPoints.add(BigDecimal.valueOf((long) role.points * role.count));
+
+            BigDecimal fullPoints = BigDecimal.valueOf((long) role.points * role.fullCount);
+            BigDecimal halfPoints = BigDecimal.valueOf(role.points)
+                    .divide(BigDecimal.valueOf(2), 8, RoundingMode.HALF_UP)
+                    .multiply(BigDecimal.valueOf(role.halfCount));
+            totalPoints = totalPoints.add(fullPoints).add(halfPoints);
         }
+
         if (totalPoints.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Enter staff or half cut points.");
+            throw new IllegalArgumentException("Enter at least one staff member.");
         }
 
         BigDecimal pointValue = cash.divide(totalPoints, 8, RoundingMode.HALF_UP);
         List<Payout> payouts = new ArrayList<>();
+
         for (Role role : roles) {
-            if (role.count == 0) continue;
-            BigDecimal exactPerPerson = pointValue.multiply(BigDecimal.valueOf(role.points));
-            BigDecimal perPerson = exactPerPerson.setScale(2, RoundingMode.HALF_UP);
-            BigDecimal roleTotal = exactPerPerson
-                    .multiply(BigDecimal.valueOf(role.count))
-                    .setScale(2, RoundingMode.HALF_UP);
-            payouts.add(new Payout(role, perPerson, roleTotal));
+            if (role.fullCount == 0 && role.halfCount == 0) continue;
+
+            BigDecimal exactFullPerPerson = pointValue.multiply(BigDecimal.valueOf(role.points));
+            BigDecimal exactHalfPerPerson = exactFullPerPerson.divide(BigDecimal.valueOf(2), 8, RoundingMode.HALF_UP);
+            BigDecimal fullTotal = exactFullPerPerson.multiply(BigDecimal.valueOf(role.fullCount));
+            BigDecimal halfTotal = exactHalfPerPerson.multiply(BigDecimal.valueOf(role.halfCount));
+
+            payouts.add(new Payout(
+                    role,
+                    exactFullPerPerson.setScale(2, RoundingMode.HALF_UP),
+                    exactHalfPerPerson.setScale(2, RoundingMode.HALF_UP),
+                    fullTotal.add(halfTotal).setScale(2, RoundingMode.HALF_UP)
+            ));
         }
 
-        BigDecimal halfCutPayout = pointValue.multiply(halfCutPoints).setScale(2, RoundingMode.HALF_UP);
-        return new Result(totalPoints, pointValue, payouts, halfCutPoints, halfCutPayout);
+        return new Result(totalPoints, pointValue, payouts);
     }
 }
