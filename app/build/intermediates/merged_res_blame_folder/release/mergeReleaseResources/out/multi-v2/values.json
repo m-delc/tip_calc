@@ -1,0 +1,62 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.tippool.calculator.app-mergeReleaseResources-2:/values/values.xml",
+            "map": [
+                {
+                    "source": "/Users/michaeldelcambre/Projects/TipPoolCalculator/app/src/main/res/values/colors.xml",
+                    "from": {
+                        "startLines": "7,8,2,6,9,10,3,4,5",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "271,312,55,230,361,406,92,134,181",
+                        "endColumns": "40,48,36,40,44,46,41,46,48",
+                        "endOffsets": "307,356,87,266,401,448,129,176,225"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6,7,8,9,10",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,96,145,182,223,268,315,357,404",
+                        "endColumns": "40,48,36,40,44,46,41,46,48",
+                        "endOffsets": "91,140,177,218,263,310,352,399,448"
+                    }
+                },
+                {
+                    "source": "/Users/michaeldelcambre/Projects/TipPoolCalculator/app/src/main/res/values/strings.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "56",
+                        "endOffsets": "107"
+                    },
+                    "to": {
+                        "startLines": "11",
+                        "startColumns": "4",
+                        "startOffsets": "453",
+                        "endColumns": "56",
+                        "endOffsets": "505"
+                    }
+                },
+                {
+                    "source": "/Users/michaeldelcambre/Projects/TipPoolCalculator/app/src/main/res/values/styles.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "9",
+                        "endColumns": "12",
+                        "endOffsets": "519"
+                    },
+                    "to": {
+                        "startLines": "12",
+                        "startColumns": "4",
+                        "startOffsets": "510",
+                        "endLines": "19",
+                        "endColumns": "12",
+                        "endOffsets": "974"
+                    }
+                }
+            ]
+        }
+    ]
+}

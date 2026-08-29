@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#1F6FEB</color>
+    <color name="accent_pressed">#195FC9</color>
+    <color name="bg">#F7F7F8</color>
+    <color name="border">#E2E2E6</color>
+    <color name="success_bg">#EDF7F0</color>
+    <color name="success_text">#126B35</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text_primary">#171719</color>
+    <color name="text_secondary">#6B6B72</color>
+    <string name="app_name">Tip Pool Calculator</string>
+    <style name="Theme.TipPool" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+</resources>

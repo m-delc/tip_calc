@@ -1,0 +1,35 @@
+R_DEF: Internal format may change without notice
+local
+color accent
+color accent_pressed
+color bg
+color border
+color success_bg
+color success_text
+color surface
+color text_primary
+color text_secondary
+drawable button_bg
+drawable card_bg
+drawable input_bg
+drawable summary_bg
+id barbackInput
+id bartenderInput
+id busserInput
+id calculateButton
+id cashInput
+id errorText
+id payoutRows
+id pointValueText
+id resultsPanel
+id runnerInput
+id serverInput
+id totalPointsText
+layout activity_main
+layout role_barback
+layout role_bartender
+layout role_busser
+layout role_runner
+layout role_server
+string app_name
+style Theme.TipPool

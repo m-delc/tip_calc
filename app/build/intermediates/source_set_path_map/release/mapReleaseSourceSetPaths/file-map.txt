@@ -1,0 +1,8 @@
+com.tippool.calculator.app-pngs-0 /Users/michaeldelcambre/Projects/TipPoolCalculator/app/build/generated/res/pngs/release
+com.tippool.calculator.app-resValues-1 /Users/michaeldelcambre/Projects/TipPoolCalculator/app/build/generated/res/resValues/release
+com.tippool.calculator.app-updated_navigation_xml-2 /Users/michaeldelcambre/Projects/TipPoolCalculator/app/build/generated/updated_navigation_xml/release
+com.tippool.calculator.app-packageReleaseResources-3 /Users/michaeldelcambre/Projects/TipPoolCalculator/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
+com.tippool.calculator.app-packageReleaseResources-4 /Users/michaeldelcambre/Projects/TipPoolCalculator/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
+com.tippool.calculator.app-release-5 /Users/michaeldelcambre/Projects/TipPoolCalculator/app/build/intermediates/merged_res/release/mergeReleaseResources
+com.tippool.calculator.app-main-6 /Users/michaeldelcambre/Projects/TipPoolCalculator/app/src/main/res
+com.tippool.calculator.app-release-7 /Users/michaeldelcambre/Projects/TipPoolCalculator/app/src/release/res
